@@ -80,10 +80,16 @@ describe ActionNetworkRest::Response::RaiseError do
                         %r{POST https://actionnetwork.org/api/v2/people/: 200 with non-JSON content-type "text/html"}))
     end
 
-    it 'UnexpectedResponseFormat should be a ServerError' do
+    it 'should raise UnexpectedResponseFormat for a 200 without a content type' do
       response = { status: '200', body: 'oops', response_headers: {} }
 
-      expect { subject.on_complete(response) }.to(raise_error(ActionNetworkRest::Response::ServerError))
+      expect { subject.on_complete(response) }
+        .to(raise_error(ActionNetworkRest::Response::UnexpectedResponseFormat))
+    end
+
+    it 'UnexpectedResponseFormat should not be a ResponseError' do
+      expect(ActionNetworkRest::Response::UnexpectedResponseFormat.ancestors)
+        .not_to include(ActionNetworkRest::Response::ResponseError)
     end
 
     it 'should raise ResponseError for a generic client error with status 418' do

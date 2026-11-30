@@ -70,7 +70,9 @@ module ActionNetworkRest
 
     # Raised when a success response has a body that isn't JSON, which happens
     # when Action Network serves an error or maintenance page with a 2xx status.
-    class UnexpectedResponseFormat < ServerError; end
+    # Deliberately not a ServerError: the request may already have been
+    # processed, so it shouldn't be treated as safe to retry.
+    class UnexpectedResponseFormat < StandardError; end
 
     class TooManyRequests < StandardError; end
 
